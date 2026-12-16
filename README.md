@@ -1,4 +1,4 @@
-# arena-as-a-judge-eval
+# Pairwise evaluation with Arena as a Judge
 
 A pairwise evaluation harness for LLM outputs. Instead of scoring one response
 at a time, it plays candidates against each other and produces a ranking you
@@ -43,32 +43,7 @@ referenceless comparison.
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    subgraph Inputs
-      A["ArenaTestCase<br/>input + N contestants<br/>(optional expected_output)"]
-      B["ComparisonCriteria<br/>plain-English 'better'<br/>+ evaluation_params"]
-    end
-    A --> C["Tournament.run()<br/>validate_suite()"]
-    B --> C
-    C --> D["for each case,<br/>for each pair"]
-    D --> E["round 1: left as A"]
-    D --> F["round 2: right as A"]
-    E --> G["build_prompt()<br/>shows only permitted fields"]
-    F --> G
-    G --> H{"Judge.compare()"}
-    H --> I["HeuristicJudge<br/>offline, deterministic"]
-    H --> J["OpenAIJudge<br/>/chat/completions"]
-    I --> K["parse_verdict()<br/>A / B / tie"]
-    J --> K
-    K --> L{"do both orderings<br/>agree?"}
-    L -->|"yes"| M["record a win"]
-    L -->|"no"| N["no win<br/>flag position bias"]
-    M --> O["TournamentResult<br/>W / L / T, head-to-head"]
-    N --> O
-    O --> P["bradley_terry()<br/>MM fit, log strengths"]
-    P --> Q["render_markdown()<br/>ranking + warnings"]
-```
+![Pairwise evaluation with Arena as a Judge · Architecture and data flow](docs/architecture.svg)
 
 ## Code map
 
@@ -86,10 +61,10 @@ flowchart TD
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 
 python demo.py     # offline, no API key
-pytest -q
+python -m pytest -q
 ```
 
 The demo deliberately shows the offline judge failing: `HeuristicJudge` scores
